@@ -1,0 +1,33 @@
+珠江脉动 · 地理数据说明
+========================
+
+地图地理数据来源：OpenStreetMap contributors
+许可：Open Database License (ODbL) 1.0
+数据日期：2026-11-28
+
+使用内容：
+- 广州市 11 个区级行政边界（OSM admin_level=6）
+- OSM 水域面与河流面（natural=water / water=river）
+- OSM 海岸线与珠江口海面（natural=coastline）
+- OSM 岛屿面（place=island）
+- 泉州市 13 个区县行政边界（OSM administrative boundaries）
+- 泉州及相邻沿海城市的详细大陆岸线、厦门岛、大嶝/小嶝、金门岛岸线
+  （用户提供，高德矢量瓦片提取，原坐标 GCJ-02，已转换为 WGS84）
+- 平潭列岛海岸线（用户提供）
+- 泉州湾以及山美、惠女、石壁、泗洲、龙门滩水库等封闭水面（OSM natural=water）
+- 晋江下游、西溪、洛阳江等真实水面多边形（OSM natural=water / water=river）
+- 泉州相邻城市陆域边界（用于灰色底图，不包含海域）
+- 香港特别行政区 18 区行政边界（香港民政事务总署）
+- 香港海岸线（香港地政总署 CSDI 开放地理空间数据）
+- 珠三角周边城市统一灰色陆地底图，不显示相邻城市之间的行政边界
+
+站点候选数据：
+- 泉州市各区县候选站及后续补充站点（350 米邻站消重后保留 391 个）
+- 香港临时候选站：16 个区界陆地区域的中心点（不含西贡区、离岛区）
+- 已去除镇、街道、乡后缀，并对同名镇街按区县消歧
+- 地铁站名称与近似位置（OpenStreetMap 地铁站节点）
+- 区政府与市政府标签位置（OpenStreetMap 政府设施与广州行政区资料）
+
+游戏内地图为离线简化版本，仅用于单机游戏原型，不作为导航或测绘成果使用。
+
+OpenStreetMap: https://www.openstreetmap.org/copyright

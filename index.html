@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Sinorail · 城市选择</title>
+  <meta name="description" content="在真实城市地图上规划线路、设置车站并经营城市轨道交通。">
+  <meta name="theme-color" content="#315c52">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="home.css?v=101">
+</head>
+<body>
+  <main class="home-shell" id="homeShell">
+    <div class="city-tint" id="cityTint"></div>
+
+    <header class="home-header">
+      <div class="home-brand">
+        <div class="home-brand-mark"><span></span><span></span><span></span></div>
+        <div>
+          <h1>Sinorail</h1>
+          <p>中国城市轨道经营</p>
+        </div>
+      </div>
+      <div class="home-header-actions">
+        <div class="home-hint">拖动地图 · 滚轮缩放 · 点击城市选中</div>
+        <button class="home-settings-button" id="homeSettingsBtn" type="button" aria-expanded="false">设置</button>
+      </div>
+    </header>
+
+    <aside class="home-settings-panel hidden" id="homeSettingsPanel">
+      <strong>声音设置</strong>
+      <label>
+        <input id="homeMusicToggle" type="checkbox" checked>
+        <span>首页背景音乐</span>
+      </label>
+      <small>与城市界面的背景音乐开关同步</small>
+    </aside>
+
+    <canvas id="chinaMap" aria-label="中国城市选择地图"></canvas>
+    <div class="city-tip hidden" id="cityTip"></div>
+    <aside class="city-list-panel" id="cityListPanel">
+      <span class="city-list-title">城市列表</span>
+      <div class="city-list" id="cityList"></div>
+    </aside>
+    <div class="city-enter-panel hidden" id="cityEnterPanel">
+      <div class="city-enter-info">
+        <span id="cityEnterLabel">已选择城市</span>
+        <strong id="cityStationCount">支持 0 个站点</strong>
+      </div>
+      <button id="enterCityBtn" type="button">进入城市</button>
+    </div>
+    <div class="city-selection-title" id="citySelectionTitle">请选择城市</div>
+    <div class="city-selection-description" id="citySelectionDescription"></div>
+
+    <footer class="home-footer">
+      <span>行政边界：公开行政区划数据</span>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop hidden" id="comingSoonModal" role="dialog" aria-modal="true">
+    <div class="coming-card">
+      <button class="coming-close" id="closeComingSoonBtn" type="button" aria-label="关闭">×</button>
+      <span class="eyebrow">城市扩展</span>
+      <h2 id="comingSoonTitle">敬请期待</h2>
+      <p id="comingSoonText">该城市规划内容正在制作中。</p>
+    </div>
+  </div>
+
+  <audio id="cityAudio" preload="auto"></audio>
+  <audio id="homeMusic" src="home-music.mp3" loop preload="auto"></audio>
+  <script src="china-map-data.js"></script>
+  <script src="city-home-extensions.js?v=101"></script>
+  <script src="city-station-counts.js?v=101"></script>
+  <script src="home.js?v=101"></script>
+</body>
+</html>

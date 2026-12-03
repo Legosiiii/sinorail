@@ -1,0 +1,484 @@
+:root {
+  color-scheme: dark;
+  font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #3E4243;
+  color: #f2f4f0;
+}
+
+.home-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #3E4243;
+  isolation: isolate;
+}
+
+.city-tint {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #3E4243;
+  opacity: 0;
+  transition: opacity 0.7s ease, background-color 0.7s ease;
+  pointer-events: none;
+}
+
+.city-tint.active {
+  opacity: 0.28;
+}
+
+#chinaMap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+#chinaMap.dragging {
+  cursor: grabbing;
+}
+
+#chinaMap.city-hover {
+  cursor: pointer;
+}
+
+.home-header {
+  position: absolute;
+  top: 28px;
+  left: 34px;
+  right: 34px;
+  z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.home-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.home-brand-mark {
+  width: 48px;
+  height: 48px;
+  position: relative;
+  border-radius: 15px;
+  background: #e8eef0;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.home-brand-mark::after {
+  content: "";
+  position: absolute;
+  width: 62px;
+  height: 14px;
+  left: -8px;
+  top: 31px;
+  border: 3px solid #2f8069;
+  border-color: #2f8069 transparent transparent transparent;
+  border-radius: 50%;
+  transform: rotate(-11deg);
+}
+
+.home-brand-mark span {
+  position: absolute;
+  bottom: 9px;
+  width: 5px;
+  border-radius: 4px;
+  background: #2f8069;
+  transform: rotate(-25deg);
+}
+
+.home-brand-mark span:nth-child(1) {
+  left: 15px;
+  height: 19px;
+}
+
+.home-brand-mark span:nth-child(2) {
+  left: 23px;
+  height: 29px;
+}
+
+.home-brand-mark span:nth-child(3) {
+  left: 31px;
+  height: 15px;
+}
+
+.home-brand h1 {
+  margin: 0;
+  font-family: "STZhongsong", "Microsoft YaHei UI", serif;
+  font-size: 25px;
+  letter-spacing: 0.08em;
+}
+
+.home-brand p {
+  margin: 4px 0 0;
+  color: rgba(242, 244, 240, 0.55);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+
+.home-hint {
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(27, 32, 33, 0.5);
+  color: rgba(242, 244, 240, 0.7);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  backdrop-filter: blur(10px);
+}
+
+.home-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.home-settings-button {
+  padding: 10px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(27, 32, 33, 0.62);
+  color: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+}
+
+.home-settings-panel {
+  position: absolute;
+  top: 82px;
+  right: 34px;
+  z-index: 12;
+  display: grid;
+  gap: 10px;
+  width: 220px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 14px;
+  background: rgba(27, 32, 33, 0.9);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.26);
+  backdrop-filter: blur(16px);
+}
+
+.home-settings-panel.hidden {
+  display: none;
+}
+
+.home-settings-panel strong {
+  font-size: 12px;
+}
+
+.home-settings-panel label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: rgba(255, 255, 255, 0.78);
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.home-settings-panel input {
+  accent-color: #2f8069;
+}
+
+.home-settings-panel small {
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.city-tip {
+  position: absolute;
+  z-index: 8;
+  min-width: 84px;
+  padding: 10px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 9px;
+  background: rgba(25, 30, 31, 0.88);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  pointer-events: none;
+  backdrop-filter: blur(10px);
+}
+
+.city-tip.hidden {
+  display: none;
+}
+
+.city-list-panel {
+  position: absolute;
+  top: 118px;
+  left: 28px;
+  z-index: 6;
+  width: 182px;
+  padding: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 16px;
+  background: rgba(27, 32, 33, 0.56);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(14px);
+}
+
+.city-list-title {
+  display: block;
+  margin: 0 3px 9px;
+  color: rgba(242, 244, 240, 0.5);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.city-list {
+  display: grid;
+  gap: 5px;
+}
+
+.city-list-button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(242, 244, 240, 0.76);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.city-list-button:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+
+.city-list-button.selected {
+  border-color: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.11);
+  color: #fff;
+}
+
+.city-list-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--city-color);
+}
+
+.city-list-name {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.city-list-status {
+  color: rgba(242, 244, 240, 0.42);
+  font-size: 8px;
+}
+
+.city-list-button.selected .city-list-status {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.city-enter-panel {
+  position: absolute;
+  right: 38px;
+  bottom: 205px;
+  z-index: 7;
+  display: grid;
+  gap: 8px;
+  min-width: 176px;
+  padding: 10px 11px 10px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 13px;
+  background: rgba(27, 32, 33, 0.64);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(14px);
+}
+
+.city-enter-panel.hidden {
+  display: none;
+}
+
+.city-enter-panel span {
+  color: rgba(242, 244, 240, 0.62);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+}
+
+.city-enter-info {
+  display: grid;
+  gap: 4px;
+}
+
+.city-enter-info strong {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.city-enter-panel button {
+  border: 0;
+  border-radius: 9px;
+  width: 100%;
+  padding: 9px 16px;
+  background: #f3f5ed;
+  color: #273436;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.city-enter-panel button:hover {
+  transform: translateY(-1px);
+  background: #fffdf5;
+}
+
+.city-selection-title {
+  position: absolute;
+  right: 38px;
+  bottom: 112px;
+  z-index: 5;
+  color: rgba(255, 255, 255, 0.82);
+  font-family: "STZhongsong", "Microsoft YaHei UI", serif;
+  font-size: clamp(42px, 5vw, 72px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  transition: color 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+}
+
+.city-selection-title.active {
+  transform: translateY(-5px);
+}
+
+.city-selection-description {
+  position: absolute;
+  right: 38px;
+  bottom: 28px;
+  z-index: 5;
+  width: min(610px, max(280px, calc(100vw - 420px)));
+  color: rgba(247, 249, 245, 0.76);
+  font-size: clamp(12px, 1.1vw, 15px);
+  line-height: 1.7;
+  letter-spacing: 0.025em;
+  text-align: right;
+  text-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.city-selection-description.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.home-footer {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  bottom: 24px;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  color: rgba(242, 244, 240, 0.42);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 26px;
+  background: rgba(16, 20, 21, 0.56);
+  backdrop-filter: blur(9px);
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.coming-card {
+  position: relative;
+  width: min(430px, calc(100vw - 52px));
+  padding: 32px 31px;
+  border-radius: 22px;
+  background: #fbf9f2;
+  color: #263438;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.36);
+}
+
+.coming-close {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #e9e5db;
+  color: #3d4a4d;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.eyebrow {
+  color: #2f8069;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+
+.coming-card h2 {
+  margin: 8px 0 10px;
+  font-family: "STZhongsong", "Microsoft YaHei UI", serif;
+  font-size: 28px;
+}
+
+.coming-card p {
+  margin: 0;
+  color: #6b7778;
+  font-size: 11px;
+  line-height: 1.8;
+}

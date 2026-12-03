@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Sinorail · 中山</title>
+  <link rel="stylesheet" href="style.css?v=101">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="brand-copy">
+          <span class="brand-product">Sinorail</span>
+          <div class="city-title-row">
+            <h1>中山</h1>
+            <button class="city-home-button" id="homeBtn" type="button">返回首页</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics" aria-label="经营数据">
+        <button class="achievement-entry" id="achievementBtn" type="button" title="成就系统">
+          <span class="achievement-mark">誉</span>
+          <span><strong>成就</strong><small>即将开放</small></span>
+        </button>
+        <div class="metric">
+          <span>资金</span>
+          <strong id="cashMetric">¥ 8,000万</strong>
+        </div>
+        <div class="metric">
+          <span>今日客流</span>
+          <strong id="ridershipMetric">0</strong>
+        </div>
+        <div class="metric">
+          <span>口碑</span>
+          <strong><i id="reputationMetric">78</i><small>/100</small></strong>
+        </div>
+      </div>
+
+      <div class="time-block">
+        <div class="clock-row">
+          <span id="dayLabel">周一</span>
+          <strong id="clockLabel">06:30</strong>
+          <span id="periodLabel">早间</span>
+        </div>
+        <div class="speed-row" role="group" aria-label="模拟速度">
+          <button class="speed-btn" id="pauseBtn" type="button" title="暂停或继续">Ⅱ</button>
+          <div class="speed-slider-wrap">
+            <input id="speedSlider" type="range" min="1" max="180" step="1" value="4" aria-label="时间流速">
+            <input class="speed-number-input" id="speedInput" type="text" inputmode="numeric" value="4" aria-label="时间流速倍数">
+            <span class="speed-unit">×</span>
+          </div>
+        </div>
+        <button class="top-settings" id="settingsBtn" type="button" title="声音设置">
+          <span class="settings-glyph" aria-hidden="true"></span>
+          <span>设置</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="toolrail" aria-label="地图工具">
+        <button class="tool-btn active" data-tool="select" type="button" title="选择与查看">
+          <span class="tool-icon pointer-icon"></span>
+          <span>选择</span>
+        </button>
+        <button class="tool-btn" data-tool="station" type="button" title="建设车站">
+          <span class="tool-icon station-icon"></span>
+          <span>设站</span>
+        </button>
+        <button class="tool-btn" data-tool="line" type="button" title="绘制新线路">
+          <span class="tool-icon line-icon"></span>
+          <span>画线</span>
+        </button>
+        <div class="tool-divider"></div>
+        <button class="tool-btn" id="fitMapBtn" type="button" title="重置地图视野">
+          <span class="tool-icon fit-icon"></span>
+          <span>全图</span>
+        </button>
+        <button class="tool-btn" id="helpBtn" type="button" title="玩法说明">
+          <span class="tool-icon help-icon">?</span>
+          <span>帮助</span>
+        </button>
+        <div class="rail-spacer"></div>
+        <button class="tool-btn subtle" id="resetBtn" type="button" title="重新开始">
+          <span class="tool-icon reset-icon"></span>
+          <span>重开</span>
+        </button>
+      </aside>
+
+      <main class="map-shell">
+        <canvas id="mapCanvas" aria-label="中山轨道交通规划地图"></canvas>
+
+        <div class="map-credit">
+          <span>© OpenStreetMap contributors · ODbL · 非导航用途</span>
+          <strong id="viewScaleLabel">全图视野</strong>
+        </div>
+
+        <div class="map-zoom" aria-label="地图缩放">
+          <button id="zoomInBtn" type="button" title="放大">＋</button>
+          <button id="zoomOutBtn" type="button" title="缩小">－</button>
+          <button id="zoomFitBtn" type="button" title="适应窗口">⛶</button>
+        </div>
+
+        <aside class="station-browser hidden" id="stationBrowser" aria-label="现有站点选择">
+          <div class="station-browser-head">
+            <div>
+              <span class="eyebrow">真实站点候选</span>
+              <strong>选择现有站点</strong>
+            </div>
+            <button id="closeStationBrowserBtn" type="button" aria-label="关闭站点选择">×</button>
+          </div>
+          <input id="stationSearchInput" type="search" placeholder="搜索站名或区域" autocomplete="off">
+          <label class="station-built-filter">
+            <input id="ignoreBuiltStations" type="checkbox">
+            <span>忽略已建设车站</span>
+          </label>
+          <div class="station-filters" id="stationDistrictFilters"></div>
+          <div class="station-choice-list" id="stationChoiceList"></div>
+          <div class="station-browser-note">造价精确到元，每建设一站，其余站点造价默认上涨 0.8%</div>
+        </aside>
+
+        <div class="map-hint" id="mapHint">
+          <strong>先选择真实站点</strong>
+          <span>任意工具下都可拖动平移；方向键或 WASD 也能移动地图。</span>
+        </div>
+
+        <div class="draft-bar hidden" id="draftBar">
+          <div class="draft-title">
+            <span class="pulse-dot"></span>
+            <div>
+              <strong id="draftTitle">正在绘制新线路</strong>
+              <span id="draftDescription">点击候选站点开始，至少连接 2 站</span>
+            </div>
+          </div>
+          <div class="color-picker" id="draftColors" aria-label="线路颜色"></div>
+          <div class="draft-actions">
+            <button class="ghost-btn compact" id="draftUndoBtn" type="button">撤销一站</button>
+            <button class="ghost-btn compact" id="draftCancelBtn" type="button">取消</button>
+            <button class="primary-btn compact" id="draftFinishBtn" type="button">完成线路</button>
+          </div>
+        </div>
+
+        <div class="map-legend">
+          <span class="congestion-legend"><i></i> 拥挤度</span>
+          <span><i class="legend-ring"></i>换乘站</span>
+        </div>
+      </main>
+
+      <aside class="inspector">
+        <div class="inspector-head">
+          <div>
+            <span class="eyebrow">运营总览</span>
+            <h2>轨道网络</h2>
+          </div>
+          <button class="round-action" id="newLineBtn" type="button" title="新建线路">＋</button>
+        </div>
+
+        <section class="network-summary">
+          <div>
+            <span>线路</span>
+            <strong id="lineCount">0</strong>
+          </div>
+          <div>
+            <span>车站</span>
+            <strong id="stationCount">0</strong>
+          </div>
+          <div>
+            <span>候车</span>
+            <strong id="waitingCount">0</strong>
+          </div>
+        </section>
+
+        <section class="finance-strip" aria-label="今日现金流">
+          <div><span>今日营收</span><strong id="revenueTodayMetric">¥ 0</strong></div>
+          <div><span>运营成本</span><strong id="costTodayMetric">¥ 0</strong></div>
+          <div><span>净现金流</span><strong id="netTodayMetric">¥ 0</strong></div>
+        </section>
+
+        <section class="panel-section lines-section">
+          <div class="section-heading">
+            <h3>线路与班次</h3>
+            <span>点击卡片调整</span>
+          </div>
+          <div class="line-list" id="lineList"></div>
+          <button class="empty-line-card" id="emptyLineBtn" type="button">
+            <span>＋</span>
+            <strong>规划第一条线路</strong>
+            <small>拖动发车间隔，平衡成本与客流</small>
+          </button>
+        </section>
+
+        <section class="panel-section detail-section hidden" id="detailPanel">
+          <div class="section-heading">
+            <h3 id="detailTitle">线路详情</h3>
+            <button class="text-action" id="closeDetailBtn" type="button">收起</button>
+          </div>
+          <div id="detailContent"></div>
+        </section>
+
+        <section class="panel-section pressure-section">
+          <div class="section-heading">
+            <h3>客流压力</h3>
+            <span id="pressureLabel">等待首条线路</span>
+          </div>
+          <div class="pressure-list" id="pressureList">
+            <div class="pressure-empty">线路开通后，这里会显示最拥挤的车站。</div>
+          </div>
+        </section>
+
+        <section class="panel-section station-flow-section">
+          <div class="section-heading">
+            <h3>车站日客流</h3>
+            <span id="flowLabel">等待首条线路</span>
+          </div>
+          <div class="station-flow-list" id="stationFlowList">
+            <div class="pressure-empty">线路开通后，这里会列出全部车站的日均客流。</div>
+          </div>
+        </section>
+
+        <div class="autosave-note">
+          <span class="save-dot"></span>
+          自动保存至本机
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <div class="modal-backdrop hidden" id="comingSoonModal" role="dialog" aria-modal="true" aria-labelledby="comingSoonTitle">
+    <div class="coming-card">
+      <button class="coming-close" id="closeComingSoonBtn" type="button" aria-label="关闭">×</button>
+      <span class="eyebrow" id="comingSoonEyebrow">城市扩展</span>
+      <h2 id="comingSoonTitle">敬请期待</h2>
+      <p id="comingSoonText">该城市正在规划中。</p>
+      <button class="primary-btn" id="comingSoonOkBtn" type="button">知道了</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop visible" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="intro-card">
+      <div class="intro-art" aria-hidden="true">
+        <div class="intro-river"></div>
+        <div class="intro-line line-a"></div>
+        <div class="intro-line line-b"></div>
+        <span class="intro-station s1"></span>
+        <span class="intro-station s2"></span>
+        <span class="intro-station s3"></span>
+        <span class="intro-station s4"></span>
+        <span class="intro-station transfer s5"></span>
+        <div class="intro-tower"></div>
+      </div>
+      <div class="intro-copy">
+        <span class="eyebrow">单机经营原型 · 中山篇</span>
+        <h2 id="introTitle">让城市沿轨道<br>重新流动。</h2>
+        <p>在 OpenStreetMap 全域地理数据上铺设地铁线路。合理安排班次与换乘，让珠江两岸的乘客更快抵达目的地。</p>
+        <div class="intro-features">
+          <span><i>01</i> 画线设站</span>
+          <span><i>02</i> 自动换乘</span>
+          <span><i>03</i> 客流模拟</span>
+        </div>
+        <button class="primary-btn intro-start" id="startGameBtn" type="button">开始规划</button>
+        <small>离线运行 · 进度自动保存</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="help-card">
+      <button class="modal-close" id="closeHelpBtn" type="button" aria-label="关闭">×</button>
+      <span class="eyebrow">两分钟上手</span>
+      <h2 id="helpTitle">经营一座会呼吸的地铁网</h2>
+      <div class="help-grid">
+        <article>
+          <span class="help-number">1</span>
+          <h3>设站</h3>
+          <p>使用「设站」后，从地图或右侧候选面板中选择真实存在的站点。滚轮缩放、按住地图拖动可平移视野。</p>
+        </article>
+        <article>
+          <span class="help-number">2</span>
+          <h3>画线与换乘</h3>
+          <p>新建线路后依次选择现有站点。第二条线路经过同一车站时，会自动升级为换乘站。</p>
+        </article>
+        <article>
+          <span class="help-number">3</span>
+          <h3>调整班次</h3>
+          <p>每条线路可分别设置运营时间、发车间隔、A/B/C/F/L 车型与 2–8 节编组。休班期间不运行列车，也不产生行车成本。</p>
+        </article>
+        <article>
+          <span class="help-number">4</span>
+          <h3>观察压力</h3>
+          <p>车站拥挤程度只用红色深浅表示，颜色越深表示压力越高。</p>
+        </article>
+      </div>
+      <p class="help-footnote">提示：中山当前使用 13 个区县中心作为临时候选站，后续可直接替换为更细的站点数据。</p>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="settings-card">
+      <button class="modal-close" id="closeSettingsBtn" type="button" aria-label="关闭">×</button>
+      <span class="eyebrow">声音设置</span>
+      <h2 id="settingsTitle">游戏设置</h2>
+      <div class="settings-row">
+        <div>
+          <strong>背景音乐</strong>
+          <span>开启后播放，音量保持较低</span>
+        </div>
+        <label class="toggle-switch">
+          <input id="musicToggle" type="checkbox" checked>
+          <span aria-hidden="true"></span>
+        </label>
+      </div>
+      <div class="settings-row">
+        <div>
+          <strong>音乐曲目</strong>
+          <span>可单独选择一首，或让两首背景音乐轮播</span>
+        </div>
+        <select id="musicModeSelect" class="music-mode-select">
+          <option value="music1">背景音乐1</option>
+          <option value="music2">背景音乐2</option>
+          <option value="music3">背景音乐3</option>
+          <option value="music4">背景音乐4</option>
+          <option value="music5">背景音乐5</option>
+          <option value="rotation">轮播</option>
+        </select>
+      </div>
+      <div class="settings-row">
+        <div>
+          <strong>线路名称自动补“线”</strong>
+          <span>纯数字补“号线”，文字、字母及组合补“线”</span>
+        </div>
+        <label class="toggle-switch">
+          <input id="lineSuffixToggle" type="checkbox" checked>
+          <span aria-hidden="true"></span>
+        </label>
+      </div>
+      <div class="settings-row">
+        <div>
+          <strong>客流仿真模式</strong>
+          <span>逐乘客更细致但更耗性能；流畅模式使用聚合 OD 客群</span>
+        </div>
+        <select id="passengerModelSelect" class="music-mode-select">
+          <option value="smooth">流畅模式</option>
+          <option value="performance">性能模式 · 逐乘客</option>
+        </select>
+      </div>
+      <div class="settings-row">
+        <div>
+          <strong>车库</strong>
+          <span>开启后每条线路都需要选择一个区间作为车库</span>
+        </div>
+        <label class="toggle-switch">
+          <input id="depotToggle" type="checkbox">
+          <span aria-hidden="true"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="renameModal" role="dialog" aria-modal="true" aria-labelledby="renameTitle">
+    <div class="rename-card">
+      <span class="eyebrow">车站命名</span>
+      <h2 id="renameTitle">为这个车站命名</h2>
+      <p>可以输入中山站名，或从现有候选站中选择。</p>
+      <input id="renameInput" type="text" list="stationNameOptions" maxlength="18" placeholder="例如：珠江新城" autocomplete="off">
+      <datalist id="stationNameOptions"></datalist>
+      <div class="rename-actions">
+        <button class="ghost-btn" id="renameCancelBtn" type="button">取消</button>
+        <button class="primary-btn" id="renameConfirmBtn" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener("error", (event) => {
+      const output = document.createElement("pre");
+      output.id = "runtime-error";
+      output.textContent = `${event.message}\n${event.filename}:${event.lineno}:${event.colno}\n${event.error?.stack || ""}`;
+      output.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;padding:14px;background:#fff4ef;color:#7d2d22;border:1px solid #d9a69d;border-radius:10px;white-space:pre-wrap";
+      document.body.appendChild(output);
+    });
+  </script>
+  <audio id="bgMusic" src="bg-music.mp3" loop preload="auto"></audio>
+  <script src="city-maps.js"></script>
+  <script src="city-map-extras.js"></script>
+  <script src="city-stations.js"></script>
+  <script src="zhongshan-game-data.js"></script>
+  <script src="city-themes.js"></script>
+  <script src="passenger-system.js?v=101"></script>
+  <script src="game.js?v=101"></script>
+</body>
+</html>
