@@ -1518,6 +1518,12 @@
     }
     if (!inService) {
       for (const train of line.trains) train.retiring = true;
+    } else {
+      for (const train of line.trains) {
+        if (train.dispatchGeneration === line.dispatchGeneration) {
+          train.retiring = false;
+        }
+      }
     }
 
     const movementSnapshot = buildLineMovementSnapshot(line);
@@ -1608,7 +1614,19 @@
       }
       train.dwell = 0.4;
     }
-    if (inService) dispatchDueLineDepartures(line);
+    if (inService) {
+      if (line.trains.length === 0) {
+        line.dispatchClosed = false;
+        line.dispatchGeneration = (line.dispatchGeneration || 0) + 1;
+        line.dispatchEpochStartElapsed = serviceElapsedMinutes(line);
+        line.serviceElapsedBase = line.dispatchEpochStartElapsed;
+        line.dispatchSlot = 0;
+        line.forwardDispatched = 0;
+        line.reverseDispatched = 0;
+        line.extraDispatched = false;
+      }
+      dispatchDueLineDepartures(line);
+    }
   }
 
   function updateOperatingEconomy(deltaMinutes) {
