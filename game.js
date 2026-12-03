@@ -1478,17 +1478,19 @@
       if (!stationId) continue;
       const key = movementKey(train.direction, stationId);
       if (train.dwell > 0 || train.progress < 0.12) increment(platforms, key);
-      if (train.progress >= 0.55) increment(approaches, key);
+      if (train.progress >= 0.55) {
+        if (!approaches.has(key)) approaches.set(key, []);
+        approaches.get(key).push({ train, progress: train.progress });
+      }
     }
     return { platforms, approaches };
   }
 
   function approachHoldProgress(line, train, currentStationId, nextStationId, snapshot) {
     const approachKey = movementKey(train.direction, currentStationId);
-    const queuedAhead = Math.max(
-      0,
-      (snapshot.approaches.get(approachKey) || 0) - (train.progress >= 0.55 ? 1 : 0),
-    );
+    const queuedAhead = (snapshot.approaches.get(approachKey) || [])
+      .filter((item) => item.train !== train && item.progress > train.progress + 0.02)
+      .length;
     const occupied = (snapshot.platforms.get(
       movementKey(train.direction, nextStationId),
     ) || 0) > 0;
